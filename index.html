@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tidy: clean up your Solana wallet</title>
+    <meta name="description" content="Find money hiding in your Solana wallet, spot risky tokens, and get your SOL deposits back. Data by CoinGecko API." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand"><span class="logo">✦</span> Tidy</div>
+      <label class="cur">Show values in
+        <select id="currency"></select>
+      </label>
+    </header>
+
+    <main>
+      <section id="intro" class="card hero">
+        <h1>Find the money hiding in your Solana wallet</h1>
+        <p class="lead">Every token in your wallet sits in its own little account, and each one locks up a small SOL deposit. Tidy checks every token against live market data, tells you in plain words what's worth keeping and what's junk, and gets your deposits back in one click.</p>
+        <div class="actions">
+          <button id="connect" class="primary">Connect wallet</button>
+          <span class="or">or</span>
+          <form id="lookup">
+            <input id="address" placeholder="Paste any Solana wallet address to look (read-only)" autocomplete="off" spellcheck="false" />
+            <button type="submit">Check</button>
+          </form>
+        </div>
+        <p class="fine">Tidy never moves anything without your wallet asking you first. Looking up an address only reads public data.</p>
+      </section>
+
+      <section id="status" class="status" hidden></section>
+
+      <section id="results" hidden>
+        <div class="card summary" id="summary"></div>
+        <div class="filters" id="filters"></div>
+        <div id="list" class="list"></div>
+        <div class="card cleanup" id="cleanup"></div>
+      </section>
+    </main>
+
+    <footer>
+      <a class="attr" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by CoinGecko API</a>
+      <span>· Built on Solana · Not financial advice</span>
+    </footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
