@@ -6,6 +6,7 @@ import { loadWallet, loadMarkets, loadInfos, loadSolPrices, loadListedNames, CUR
 import { findWallet, runCleanup } from './solana.js';
 
 const $ = (id) => document.getElementById(id);
+const INFO_CAP = 150;
 const state = { owner: null, wallet: null, rows: [], solPrices: null, currency: localStorage.getItem('tidy.cur') || 'usd', filter: 'all', selected: new Set() };
 
 const LABEL = {
@@ -53,8 +54,17 @@ async function analyse(owner, doneHtml = '', doneKind = '') {
     const held = [...new Set(accounts.filter((a) => a.rawAmount !== '0').map((a) => a.mint))];
     setStatus(`Found ${accounts.length} token accounts. Checking ${held.length} tokens against live CoinGecko market data...`);
     const markets = await loadMarkets(held);
-    setStatus('Checking each token for red flags (who controls it, can you sell it, who holds it)...');
-    const infos = await loadInfos(held);
+    // Red-flag checks cost one API call per token. Tokens with no market at all are already junk,
+    // so only check tokens that trade, most valuable first, capped for very large wallets.
+    const amountOf = {};
+    for (const a of accounts) amountOf[a.mint] = (amountOf[a.mint] || 0) + a.uiAmount;
+    const toCheck = held
+      .filter((m) => markets[m]?.priceUsd != null)
+      .sort((x, y) => amountOf[y] * markets[y].priceUsd - amountOf[x] * markets[x].priceUsd)
+      .slice(0, INFO_CAP);
+    const flagMsg = (n) => `Checking ${toCheck.length} tradable tokens for red flags (who controls it, can you sell it, who holds it)... ${n}/${toCheck.length}`;
+    setStatus(flagMsg(0));
+    const infos = await loadInfos(toCheck, 5, (n) => setStatus(flagMsg(n)));
     const nameless = held.filter((m) => !infos[m]?.name && !markets[m]?.name && markets[m]?.listed);
     const names = await loadListedNames(nameless);
     state.rows = accounts.map((a) => {

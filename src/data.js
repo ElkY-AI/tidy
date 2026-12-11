@@ -69,9 +69,10 @@ export async function loadMarkets(mints) {
 }
 
 /** Security info (mint/freeze authority, honeypot, trust score, holder concentration) per mint. */
-export async function loadInfos(mints, concurrency = 5) {
+export async function loadInfos(mints, concurrency = 5, onProgress = () => {}) {
   const out = {};
   const queue = [...mints];
+  let done = 0;
   await Promise.all(
     Array.from({ length: concurrency }, async () => {
       while (queue.length) {
@@ -81,6 +82,7 @@ export async function loadInfos(mints, concurrency = 5) {
         } catch {
           out[m] = undefined;
         }
+        onProgress(++done);
       }
     }),
   );
