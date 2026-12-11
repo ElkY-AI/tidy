@@ -21,7 +21,10 @@ export default async function handler(req, res) {
   }
   // Tolerate copy-paste slips in the env value: spaces, quotes, a missing https://.
   let rpcUrl = (process.env.SOLANA_RPC_URL || '').trim().replace(/^['"]|['"]$/g, '');
-  if (rpcUrl && !/^https?:\/\//.test(rpcUrl)) rpcUrl = 'https://' + rpcUrl;
+  // A bare Helius API key (a UUID) also works: build the Helius mainnet URL from it.
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rpcUrl)) {
+    rpcUrl = `https://mainnet.helius-rpc.com/?api-key=${rpcUrl}`;
+  } else if (rpcUrl && !/^https?:\/\//.test(rpcUrl)) rpcUrl = 'https://' + rpcUrl;
   if (!rpcUrl) rpcUrl = 'https://api.mainnet-beta.solana.com';
   try {
     const upstream = await fetch(rpcUrl, {
@@ -33,6 +36,8 @@ export default async function handler(req, res) {
     res.status(upstream.status).send(await upstream.text());
   } catch (e) {
     // Never echo the URL: it contains the RPC key.
-    res.status(502).json({ error: 'RPC upstream failed', kind: e?.name || 'Error', configured: Boolean(process.env.SOLANA_RPC_URL) });
+    let host = 'invalid';
+    try { const h = new URL(rpcUrl).host; host = /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(h) && h.length < 60 ? h : 'not-a-hostname'; } catch {}
+    res.status(502).json({ error: 'RPC upstream failed', kind: e?.name || 'Error', host, configured: Boolean(process.env.SOLANA_RPC_URL) });
   }
 }
