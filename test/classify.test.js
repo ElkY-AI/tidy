@@ -66,3 +66,8 @@ test('summary reclaim math', () => {
   assert.ok(Math.abs(s.reclaimSol - 0.00407856) < 1e-9); assert.ok(Math.abs(s.reclaimUsd - 0.815712) < 1e-6);
   assert.equal(s.totalUsd, 100);
 });
+test('holding bigger than the market -> hard to sell, not "worth keeping"', () => {
+  const r = classifyAccount(acct({ decimals: 6, uiAmount: 5e8 }), { priceUsd: 0.0016, liquidityUsd: 85900 }, { gtScore: 70 });
+  assert.equal(r.verdict, VERDICT.THIN); assert.equal(r.canBurn, false);
+  assert.match(r.reasons[0], /on paper/);
+});

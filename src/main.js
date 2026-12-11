@@ -101,7 +101,7 @@ function render() {
     <ul class="plain">
       ${s.emptyCount ? `<li>🎁 <b>${s.emptyCount}</b> empty account${s.emptyCount > 1 ? 's are' : ' is'} still holding a deposit. Closing ${s.emptyCount > 1 ? 'them' : 'it'} is free money back.</li>` : ''}
       ${s.riskyCount ? `<li>⚠️ <b>${s.riskyCount}</b> token${s.riskyCount > 1 ? 's look' : ' looks'} like spam or unsafe. Don't interact with links that came with ${s.riskyCount > 1 ? 'them' : 'it'}.</li>` : ''}
-      ${s.thinCount ? `<li>🧊 <b>${s.thinCount}</b> token${s.thinCount > 1 ? 's are' : ' is'} hard to sell because almost nobody trades ${s.thinCount > 1 ? 'them' : 'it'}.</li>` : ''}
+      ${s.thinCount ? `<li>🧊 <b>${s.thinCount}</b> token${s.thinCount > 1 ? 's are' : ' is'} hard to sell at full price because too little of ${s.thinCount > 1 ? "them" : "it"} trades.</li>` : ''}
       ${!s.emptyCount && !s.riskyCount && !s.burnableCount ? '<li>✨ This wallet is already tidy.</li>' : ''}
     </ul>`;
 

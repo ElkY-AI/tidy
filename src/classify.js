@@ -67,6 +67,12 @@ export function classifyAccount(acct, market, info) {
     if (flags.length) reasons.push(`Also: ${flags.join('; ')}.`);
     return { verdict: VERDICT.THIN, valueUsd, reasons, canClose: false, canBurn: false, flags };
   }
+  // A big holding in a small market: the paper value can't actually be sold at that price.
+  if (valueUsd != null && valueUsd > depth) {
+    reasons.push(`Hard to sell all of it: you hold about $${fmtCompact(valueUsd)} on paper, but only about $${fmtCompact(depth)} is available to trade against, so you could sell just a part near this price.`);
+    if (flags.length) reasons.push(`Also: ${flags.join('; ')}.`);
+    return { verdict: VERDICT.THIN, valueUsd, reasons, canClose: false, canBurn: false, flags };
+  }
   reasons.push(market.liquidityUsd > 0
     ? `Healthy: about $${fmtCompact(market.liquidityUsd)} available to trade against.`
     : `Healthy: listed on CoinGecko with about $${fmtCompact(market.volume24hUsd)} traded in the last 24 hours.`);
